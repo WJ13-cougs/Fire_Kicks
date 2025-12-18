@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shoe Train</title>
+     <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        /* NEW: Dark Background */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; 
+            min-height: 100vh;
+            margin: 0;
+            /* Changed to Black background color */
+            background-color: #000000; 
+            font-family: 'Press Start 2P', monospace; 
+            user-select: none;
+            position: relative; 
+            padding-top: 100px; 
+            padding-bottom: 50px; 
+            color: white; 
+            overflow: hidden; 
+        }
+        
+        /* Default (Large Screen) Title Styling */
+        h1#game-title {
+            position: absolute;
+            top: 15px; 
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.2em; 
+            color: white; 
+            margin: 0;
+            white-space: nowrap; 
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* Default (Large Screen) Home Button Styling */
+        #home-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            text-decoration: none;
+            font-size: 2.0em; 
+            color: white; 
+            padding: 10px;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* Default (Large Screen) Score Styles */
+        #current-score-display {
+            position: absolute;
+            top: 50%;
+            left: 50px; 
+            transform: translateY(-50%);
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 15px; 
+            background-color: rgba(255, 255, 255, 0.9); 
+            color: #333;
+            border-radius: 5px;
+            text-align: center;
+            min-width: 150px;
+            transition: all 0.3s ease-in-out; 
+        }
+        
+        #score {
+            font-size: 1.5em; 
+            transition: all 0.3s ease-in-out;
+        }
+
+        #high-score-display-container {
+            position: absolute;
+            top: 50%;
+            right: 50px; 
+            transform: translateY(-50%);
+            font-size: 1.2em;
+            font-weight: bold;
+            padding: 15px; 
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+            border-radius: 5px;
+            text-align: center;
+            min-width: 150px;
+            transition: all 0.3s ease-in-out;
+        }
+
+        #high-score {
+            font-size: 1.5em; 
+            color: #d9534f; 
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* RESPONSIVE STYLES */
+        @media (max-width: 1000px) {
+            
+            /* Title and Home Button responsiveness */
+            h1#game-title {
+                font-size: 1.5em; 
+                top: 5px; 
+            }
+
+            #home-button {
+                font-size: 1.5em; 
+                top: 10px; 
+                right: 10px; 
+            }
+
+            /* Score Display adjustments */
+            #current-score-display,
+            #high-score-display-container {
+                left: 20px; 
+                right: 20px;
+                top: 80px; 
+                transform: translateY(0);
+                padding: 10px;
+                font-size: 0.8em; 
+                min-width: 100px; 
+            }
+            
+            #current-score-display {
+                left: 50%; 
+                transform: translateX(-100%) translateX(-10px); 
+            }
+            
+            #high-score-display-container {
+                left: 50%; 
+                right: auto; 
+                transform: translateX(0) translateX(10px); 
+            }
+            
+            #score, #high-score {
+                font-size: 1.2em; 
+            }
+            
+            /* Further optimize for very small mobile screens (less than 600px) */
+            @media (max-width: 600px) {
+                 #current-score-display {
+                    transform: translateX(-100%) translateX(-5px); 
+                }
+                
+                #high-score-display-container {
+                    transform: translateX(0) translateX(5px);
+                }
+            }
+        }
+
+
+        #game-container {
+            border: 5px solid #333;
+            background-color: transparent; 
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            display: grid;
+        }
+        
+        /* Styling for Checkered Grid */
+        .cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px; 
+            /* Base color for all cells */
+            background-color: #f0f8ff; /* AliceBlue (very light blue) */
+        }
+
+        /* Checkered pattern set dynamically via JavaScript based on grid position */
+        .cell.dark {
+            background-color: #add8e6; /* Light Blue */
+        }
+        
+        .message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 40px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.5em; 
+            cursor: pointer;
+            z-index: 10;
+            display: none; 
+        }
+        /* Mobile/Touch Controls */
+        #controls {
+            margin-top: 20px;
+            display: none; 
+            gap: 10px;
+        }
+        .control-btn {
+            padding: 15px 30px;
+            font-size: 0.8em; 
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            touch-action: manipulation; 
+            font-family: 'Press Start 2P', monospace; 
+        }
+        /* Hide the grid size element */
+        #grid-size-display { 
+            display: none; 
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="game-title">SHOE TRAIN 👟</h1>
+
+    <a href="index.html" id="home-button" title="Go to Home Page">🏠</a>
+    
+    <div id="current-score-display">
+        Current Score:<br>
+        <span id="score">0</span> 
+    </div>
+
+    <div id="high-score-display-container">
+        High Score:<br>
+        <span id="high-score">0</span>
+    </div>
+    
+    <div id="game-container">
+        </div>
+
+    <div id="controls">
+        <button class="control-btn" data-direction="UP">Up</button>
+        <button class="control-btn" data-direction="DOWN">Down</button>
+        <button class="control-btn" data-direction="LEFT">Left</button>
+        <button class="control-btn" data-direction="RIGHT">Right</button>
+    </div>
+
+    <div class="message" id="start-message">
+        Shoe Train 👟<br>
+        Press **ENTER** or **SPACE** or **Click** to Start
+        <p style="font-size: 0.5em; margin-top: 15px;">Use **Arrow Keys** (or buttons below) to move.</p>
+    </div>
+
+    <div class="message" id="gameover-message" style="display: none;">
+        **GAME OVER!**<br>
+        Final Score: <span id="final-score">0</span><br>
+        Press **ENTER** or **SPACE** or **Click** to Restart
+    </div>
+
+    <script>
+        // --- GAME VARIABLES ---
+        let GRID_SIZE = 10;
+        let CELL_PIXEL_SIZE = 45; 
+        let train = [{ x: 5, y: 5 }]; 
+        let direction = 'RIGHT';
+        let nextDirection = 'RIGHT'; 
+        let food = { x: 0, y: 0, emoji: '' }; 
+        let gameInterval;
+        let gameSpeed = 250; 
+        const BASE_GAME_SPEED = 250;
+        const SPEED_INCREASE = 25; 
+        const MAX_SPEED = 100; 
+        let score = 0;
+        let highScore = 0; 
+        let isRunning = false;
+        const SIZE_INCREASE_INTERVAL = 20; 
+        
+        // UPDATED EMOJIS
+        const EMOJI_BODY = '👣'; // Footprint or Foot for body segments
+        const EMOJI_HEAD = '👟'; // Sneaker for the head
+        const EMOJI_FOOD = ['🥾', '👠', '👡', '👢', '👞', '⛸️', '🎗️', '🧼', '✨']; // Boots, Heels, Sandals, Boot, Dress Shoe, Ice Skate, Ribbon/Laces, Soap/Cleaning, Sparkles
+        
+        // --- DOM ELEMENTS ---
+        const gameContainer = document.getElementById('game-container');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('high-score'); 
+        const startMessage = document.getElementById('start-message');
+        const gameoverMessage = document.getElementById('gameover-message');
+        const finalScoreElement = document.getElementById('final-score');
+        const controlsDiv = document.getElementById('controls');
+
+        // --- HIGH SCORE FUNCTIONS ---
+        function loadHighScore() {
+            const storedScore = localStorage.getItem('emojiTrainHighScore');
+            highScore = storedScore ? parseInt(storedScore) : 0;
+            highScoreElement.textContent = highScore;
+        }
+
+        function saveHighScore() {
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('emojiTrainHighScore', highScore);
+                highScoreElement.textContent = highScore;
+            }
+        }
+        
+        // --- GAME SETUP & LOGIC ---
+
+        function initGame() {
+            loadHighScore(); 
+            gameSpeed = BASE_GAME_SPEED; 
+            
+            train = [{ x: Math.floor(GRID_SIZE / 2), y: Math.floor(GRID_SIZE / 2) }];
+            direction = 'RIGHT';
+            nextDirection = 'RIGHT';
+            score = 0;
+            updateScoreBoard();
+            createGrid();
+            placeFood();
+            render();
+            startMessage.style.display = 'block';
+            gameoverMessage.style.display = 'none';
+            isRunning = false; 
+        }
+
+        function setGameInterval() {
+            clearInterval(gameInterval);
+            gameInterval = setInterval(gameLoop, gameSpeed);
+        }
+
+        function startGame() {
+            if (isRunning) return;
+            
+            startMessage.style.display = 'none';
+            gameoverMessage.style.display = 'none';
+            
+            isRunning = true;
+            setGameInterval(); 
+        }
+
+        function stopGame(isGameOver = false) {
+            clearInterval(gameInterval);
+            isRunning = false;
+            saveHighScore(); 
+            if (isGameOver) {
+                finalScoreElement.textContent = score;
+                gameoverMessage.style.display = 'block';
+            }
+        }
+
+        function handleLevelUp() {
+            // Grid expansion at 20, 40, 60...
+            if (score > 0 && score % SIZE_INCREASE_INTERVAL === 0) {
+                GRID_SIZE++;
+                createGrid(); 
+            }
+            
+            // Speed increase at 10, 20, 30...
+            if (score > 0 && score % 10 === 0 && gameSpeed > MAX_SPEED) {
+                gameSpeed = Math.max(MAX_SPEED, gameSpeed - SPEED_INCREASE);
+                setGameInterval(); 
+            }
+        }
+
+        function gameLoop() {
+            if (!isRunning) return;
+
+            direction = nextDirection; // Update direction based on last valid input
+            
+            const newHead = { 
+                x: train[0].x, 
+                y: train[0].y, 
+            }; 
+
+            // Move the new head coordinates
+            switch (direction) {
+                case 'UP': newHead.y--; break;
+                case 'DOWN': newHead.y++; break;
+                case 'LEFT': newHead.x--; break;
+                case 'RIGHT': newHead.x++; break;
+            }
+
+            // 2. Check for collisions (Wall or Self)
+            if (newHead.x < 0 || newHead.x >= GRID_SIZE || newHead.y < 0 || newHead.y >= GRID_SIZE) {
+                return stopGame(true); 
+            }
+
+            for (let i = 1; i < train.length; i++) {
+                if (newHead.x === train[i].x && newHead.y === train[i].y) {
+                    return stopGame(true); 
+                }
+            }
+
+            // 3. Add new head to the front of the train
+            train.unshift(newHead);
+
+            // 4. Check for food
+            if (newHead.x === food.x && newHead.y === food.y) {
+                score++;
+                updateScoreBoard();
+                
+                handleLevelUp(); 
+                
+                placeFood(); 
+            } else {
+                // If no food collected, remove the last segment. 
+                train.pop(); 
+            }
+            
+            // 5. Render the new state
+            render();
+        }
+
+        function createGrid() {
+            gameContainer.style.gridTemplateColumns = `repeat(${GRID_SIZE}, ${CELL_PIXEL_SIZE}px)`;
+            gameContainer.style.gridTemplateRows = `repeat(${GRID_SIZE}, ${CELL_PIXEL_SIZE}px)`;
+            gameContainer.style.width = `${GRID_SIZE * CELL_PIXEL_SIZE}px`;
+            gameContainer.style.height = `${GRID_SIZE * CELL_PIXEL_SIZE}px`;
+            gameContainer.innerHTML = '';
+            
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    cell.id = `cell-${x}-${y}`;
+                    
+                    // Apply checkered class based on coordinates
+                    if ((x + y) % 2 === 1) {
+                        cell.classList.add('dark');
+                    }
+                    
+                    gameContainer.appendChild(cell);
+                }
+            }
+        }
+
+        function placeFood() {
+            let newFood;
+            let onTrain;
+            do {
+                onTrain = false;
+                newFood = {
+                    x: Math.floor(Math.random() * GRID_SIZE),
+                    y: Math.floor(Math.random() * GRID_SIZE)
+                };
+                for (const segment of train) {
+                    if (segment.x === newFood.x && segment.y === newFood.y) {
+                        onTrain = true;
+                        break;
+                    }
+                }
+            } while (onTrain);
+            
+            const randomEmoji = EMOJI_FOOD[Math.floor(Math.random() * EMOJI_FOOD.length)];
+            
+            food.x = newFood.x;
+            food.y = newFood.y;
+            food.emoji = randomEmoji;
+        }
+
+        function render() {
+            // Clear only content, preserving background color classes
+            document.querySelectorAll('.cell').forEach(cell => cell.textContent = '');
+
+            // Draw the food
+            const foodCell = document.getElementById(`cell-${food.x}-${food.y}`);
+            if (foodCell) {
+                foodCell.textContent = food.emoji;
+            }
+
+            // Draw the train
+            train.forEach((segment, index) => {
+                const cell = document.getElementById(`cell-${segment.x}-${segment.y}`);
+                if (cell) {
+                    cell.textContent = (index === 0) ? EMOJI_HEAD : EMOJI_BODY; 
+                }
+            });
+        }
+
+        function updateScoreBoard() {
+            scoreElement.textContent = score;
+        }
+
+        // --- EVENT HANDLERS ---
+        
+        // Keyboard Controls
+        document.addEventListener('keydown', e => {
+            const key = e.key.toUpperCase();
+            
+            const nonScrollingKeys = ['ARROWUP', 'ARROWDOWN', 'ARROWLEFT', 'ARROWRIGHT', ' '];
+
+            if (nonScrollingKeys.includes(key)) {
+                e.preventDefault(); 
+            }
+            
+            if (isRunning) {
+                if (key === 'ARROWUP' && direction !== 'DOWN') nextDirection = 'UP';
+                else if (key === 'ARROWDOWN' && direction !== 'UP') nextDirection = 'DOWN';
+                else if (key === 'ARROWLEFT' && direction !== 'RIGHT') nextDirection = 'LEFT';
+                else if (key === 'ARROWRIGHT' && direction !== 'LEFT') nextDirection = 'RIGHT';
+            }
+            
+            if (key === 'ENTER' || key === ' ') {
+                if (!isRunning) {
+                    if (startMessage.style.display !== 'none' || gameoverMessage.style.display !== 'none') {
+                        if(gameoverMessage.style.display !== 'none') {
+                            GRID_SIZE = 10; 
+                            initGame();
+                        }
+                        startGame();
+                    }
+                }
+            }
+        });
+
+        // Click to Start/Restart
+        startMessage.addEventListener('click', startGame);
+        gameoverMessage.addEventListener('click', () => {
+            GRID_SIZE = 10; 
+            initGame();
+            startGame();
+        });
+
+        // Touch/Mobile Controls
+        document.querySelectorAll('.control-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const dir = e.currentTarget.dataset.direction;
+                
+                if (isRunning) {
+                    if (dir === 'UP' && direction !== 'DOWN') nextDirection = 'UP';
+                    else if (dir === 'DOWN' && direction !== 'UP') nextDirection = 'DOWN';
+                    else if (dir === 'LEFT' && direction !== 'RIGHT') nextDirection = 'LEFT';
+                    else if (dir === 'RIGHT' && direction !== 'LEFT') nextDirection = 'RIGHT';
+                } else {
+                    startGame();
+                    
+                    if (dir === 'UP' && direction !== 'DOWN') nextDirection = 'UP';
+                    else if (dir === 'DOWN' && direction !== 'UP') nextDirection = 'DOWN';
+                    else if (dir === 'LEFT' && direction !== 'RIGHT') nextDirection = 'LEFT';
+                    else if (dir === 'RIGHT' && direction !== 'LEFT') nextDirection = 'RIGHT';
+                }
+            });
+        });
+
+        // Detect touch device and show controls
+        window.addEventListener('touchstart', () => {
+            controlsDiv.style.display = 'flex';
+        }, { once: true });
+
+
+        // --- INITIALIZATION ---
+        initGame();
+
+    </script>
+</body>
+</html>

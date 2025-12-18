@@ -1,0 +1,27 @@
+body{
+	font-family: 'Bebas Neue', sans-serif;
+	background-color: white
+}
+
+#sideNav {
+	background-color: #5BC0EB !important;
+}
+#sideNav .navbar-brand,
+#sideNav .nav-link,
+#sideNav .js-scroll-trigger {
+	color: #ffffff !important; 
+}
+.text-primary {
+	color: #5BC0EB !important;
+}
+.img-profile {
+	border: 3px solid rgba(91,192,235,0.9);
+}
+
+h1 {
+	font-family: 'Bebas Neue', sans-serif;
+	color: white;
+	text-align: center;
+	font-size: 90px;
+	font-weight: bold;
+}
